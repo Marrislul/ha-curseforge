@@ -10,11 +10,15 @@ A user gets one sensor per project and one for the sum of all projects. No API k
 
 ## Installation
 
-**HACS:** open the menu at the top right, choose *Custom repositories*, add the link to this repository with the type *Integration*, then install *CurseForge Downloads*.
+**Marketplace (Home Assistant 2026.11 or newer):** open the Marketplace, choose *Add from link*, enter the link to this repository, then install *CurseForge Downloads*.
+
+**HACS (older versions):** open the menu at the top right, choose *Custom repositories*, add the link to this repository with the type *Integration*, then install *CurseForge Downloads*.
 
 **By hand:** copy `custom_components/curseforge_downloads` into the `custom_components` folder of your Home Assistant configuration.
 
 Restart Home Assistant, then go to *Settings > Devices & services > Add integration* and search for *CurseForge Downloads*.
+
+If the icon is missing afterwards, reload the page once or twice: the browser keeps the placeholder from before the installation for a while.
 
 ## A project is missing
 
