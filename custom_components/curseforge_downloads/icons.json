@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "downloads": { "default": "mdi:download" },
+      "project_downloads": { "default": "mdi:download" },
+      "total_downloads": { "default": "mdi:download-multiple" }
+    }
+  }
+}

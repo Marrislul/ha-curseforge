@@ -1,0 +1,12 @@
+{
+  "domain": "curseforge_downloads",
+  "name": "CurseForge Downloads",
+  "codeowners": ["@Marrislul"],
+  "config_flow": true,
+  "documentation": "https://github.com/Marrislul/ha-curseforge",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Marrislul/ha-curseforge/issues",
+  "requirements": [],
+  "version": "0.0.1"
+}

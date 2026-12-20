@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Gib ein, was du verfolgen möchtest. Bei einem Nutzer bekommst du einen Sensor pro Projekt und einen für die Summe.",
+        "data": {
+          "target": "Link, Projekt-ID oder Nutzername"
+        },
+        "data_description": {
+          "target": "Der Link zu einer Projekt- oder Nutzerseite, eine Projekt-ID wie 13592 oder der Name eines CurseForge-Nutzers."
+        }
+      }
+    },
+    "error": {
+      "invalid_target": "Das ist kein CurseForge-Link, keine Projekt-ID und kein Nutzername.",
+      "project_not_found": "Dieses Projekt wurde nicht gefunden.",
+      "author_not_found": "Dieser Nutzer wurde nicht gefunden. Wenn der Name stimmt, gib zuerst den Link zu einem seiner Projekte ein und versuch es danach noch mal mit dem Namen.",
+      "cannot_connect": "cfwidget.com ist gerade nicht erreichbar. Bitte versuch es später noch mal."
+    },
+    "abort": {
+      "already_configured": "Dieses Projekt oder dieser Nutzer wird schon verfolgt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Die Projektliste eines Nutzers kann unvollständig sein, vor allem bei neuen Projekten. Fehlende kannst du hier ergänzen.",
+        "data": {
+          "extra_projects": "Weitere Projekte (Link oder Projekt-ID)"
+        }
+      }
+    },
+    "error": {
+      "invalid_project": "„{project}“ ist kein Link zu einem CurseForge-Projekt und keine Projekt-ID.",
+      "project_not_found": "Das Projekt „{project}“ wurde nicht gefunden.",
+      "cannot_connect": "cfwidget.com ist gerade nicht erreichbar. Bitte versuch es später noch mal."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "downloads": { "name": "Downloads" },
+      "project_downloads": { "name": "{project} Downloads" },
+      "total_downloads": { "name": "Downloads gesamt" }
+    }
+  }
+}
