@@ -5,11 +5,11 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import CurseForgeConfigEntry, CurseForgeCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.BUTTON, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CurseForgeConfigEntry) -> bool:
-    """Load the first numbers, then create the sensors."""
+    """Load the first numbers, then create the entities."""
     coordinator = CurseForgeCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -18,5 +18,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: CurseForgeConfigEntry) -
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CurseForgeConfigEntry) -> bool:
-    """Remove the sensors."""
+    """Remove the entities."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

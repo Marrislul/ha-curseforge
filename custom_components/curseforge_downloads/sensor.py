@@ -1,17 +1,15 @@
 """Download sensors."""
 
 from typing import Any
-from urllib.parse import quote
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import Kind
-from .const import CONF_ID, DOMAIN
+from .const import CONF_ID
 from .coordinator import CurseForgeConfigEntry, CurseForgeCoordinator
+from .entity import CurseForgeEntity, author_url
 
 PARALLEL_UPDATES = 0
 
@@ -37,27 +35,13 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(add_new_projects))
 
 
-class DownloadSensor(CoordinatorEntity[CurseForgeCoordinator], SensorEntity):
+class DownloadSensor(CurseForgeEntity, SensorEntity):
     """Base of both sensors."""
 
-    _attr_has_entity_name = True
     _attr_native_unit_of_measurement = "downloads"
     # Not TOTAL_INCREASING: numbers can also go down, e.g. when a project is
     # deleted, and that must not count as a restart from zero.
     _attr_state_class = SensorStateClass.TOTAL
-
-    def __init__(self, coordinator: CurseForgeCoordinator, key: str, url: str | None) -> None:
-        """Set the unique ID and the device, one per config entry."""
-        super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_unique_id = f"{entry.unique_id}_{key}"
-        self._attr_device_info = DeviceInfo(
-            entry_type=DeviceEntryType.SERVICE,
-            identifiers={(DOMAIN, str(entry.unique_id))},
-            name=entry.title,
-            manufacturer="CurseForge",
-            configuration_url=url,
-        )
 
 
 class TotalSensor(DownloadSensor):
@@ -114,8 +98,3 @@ class ProjectSensor(DownloadSensor):
         if project := self.coordinator.data.projects.get(self._project_id):
             return {CONF_ID: project.id, "url": project.url}
         return None
-
-
-def author_url(coordinator: CurseForgeCoordinator) -> str:
-    """Return the link to the author's page."""
-    return f"https://www.curseforge.com/members/{quote(coordinator.config_entry.title, '')}/projects"

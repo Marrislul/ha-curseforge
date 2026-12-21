@@ -1,5 +1,8 @@
 {
   "entity": {
+    "button": {
+      "search_projects": { "default": "mdi:magnify" }
+    },
     "sensor": {
       "downloads": { "default": "mdi:download" },
       "project_downloads": { "default": "mdi:download" },

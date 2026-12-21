@@ -1,4 +1,8 @@
 {
+  "common": {
+    "search_found": "Neue Projekte gefunden:\n\n{projects}\n\nVerfolgte Projekte: {count}",
+    "search_nothing_found": "Keine neuen Projekte gefunden. Verfolgte Projekte: {count}"
+  },
   "config": {
     "step": {
       "user": {
@@ -24,7 +28,7 @@
   "options": {
     "step": {
       "init": {
-        "description": "Die Projektliste eines Nutzers kann unvollständig sein, vor allem bei neuen Projekten. Fehlende kannst du hier ergänzen.",
+        "description": "Der Button „Nach neuen Projekten suchen“ ergänzt fehlende Projekte eines Nutzers. Fehlt danach immer noch eins, kannst du es hier hinzufügen.",
         "data": {
           "extra_projects": "Weitere Projekte (Link oder Projekt-ID)"
         }
@@ -36,7 +40,13 @@
       "cannot_connect": "cfwidget.com ist gerade nicht erreichbar. Bitte versuch es später noch mal."
     }
   },
+  "exceptions": {
+    "search_failed": { "message": "Die Suche hat nicht vollständig geklappt. Bitte versuch es später noch mal. ({error})" }
+  },
   "entity": {
+    "button": {
+      "search_projects": { "name": "Nach neuen Projekten suchen" }
+    },
     "sensor": {
       "downloads": { "name": "Downloads" },
       "project_downloads": { "name": "{project} Downloads" },

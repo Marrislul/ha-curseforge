@@ -22,11 +22,15 @@ If the icon is missing afterwards, reload the page once or twice: the browser ke
 
 ## A project is missing
 
-The data comes from [cfwidget.com](https://cfwidget.com), a free service that is not run by CurseForge. It only lists projects of a user that somebody has asked it for before, so new projects can be missing. Add them by link or ID in the options of the integration (the gear icon).
+Press *Search for new projects* on the user's device page. It adds all missing projects and shows a notification with the result. The integration never searches on its own. If you want that, let an automation press the button.
+
+The search only covers games the user already has a tracked project for. If a project is still missing, add it by link or ID in the options of the integration (the gear icon).
 
 If a user is not found although the name is right, enter the link to one of their projects first, then try the name again.
 
-## How current are the numbers?
+## Where does the data come from?
+
+The numbers come from [cfwidget.com](https://cfwidget.com). It only lists projects of a user that somebody has asked it for before, so the search for new projects uses `api.curse.tools`. Both are free services that are not run by CurseForge.
 
 cfwidget.com gets new numbers from CurseForge once per hour at most. The integration asks every 65 minutes.
 

@@ -9,7 +9,8 @@ CONF_TARGET = "target"
 # Stored in the config entry.
 CONF_KIND = "kind"
 CONF_ID = "id"
-# Option of author entries: IDs of projects that cfwidget does not list.
+# Option of author entries: IDs of projects that cfwidget does not list, added by
+# hand or by the search.
 CONF_EXTRA_PROJECTS = "extra_projects"
 
 # cfwidget asks CurseForge at most once per hour and caches the answer for that

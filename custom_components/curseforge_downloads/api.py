@@ -3,14 +3,20 @@
 The official CurseForge API is not used on purpose: every user would have to
 apply for a key, and its terms forbid saving the data, which is what Home
 Assistant's history does.
+
+cfwidget only knows projects that somebody has asked it for before, and cannot
+search. The IDs of an author's other projects come from curse.tools, a public
+proxy for the official API. Asking cfwidget for such an ID makes it list the
+project from then on.
 """
 
 import asyncio
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 import json
 from typing import Any
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 
 import aiohttp
 
@@ -18,6 +24,12 @@ API_URL = "https://api.cfwidget.com"
 # For a project it has not seen lately, cfwidget loads the whole file list from
 # CurseForge before it answers.
 TIMEOUT_SECONDS = 60
+
+SEARCH_URL = "https://api.curse.tools/v1"
+# curse.tools wants to know which program is asking.
+SEARCH_HEADERS = {"User-Agent": "ha-curseforge-downloads"}
+# The most that the API allows.
+SEARCH_PAGE_SIZE = 50
 
 
 class CurseForgeError(Exception):
@@ -56,6 +68,8 @@ class Project:
     downloads: int
     url: str | None
     image: str | None
+    # Short name like "wow".
+    game: str | None
 
 
 @dataclass(frozen=True)
@@ -104,7 +118,7 @@ class CurseForgeClient:
 
     async def async_get_project(self, project: int | str) -> Project:
         """Load a project by its ID or path."""
-        data = await self._async_get(quote(str(project)))
+        data = await self._async_get(f"{API_URL}/{quote(str(project))}")
         try:
             return Project(
                 id=int(data["id"]),
@@ -112,6 +126,7 @@ class CurseForgeClient:
                 downloads=int(data["downloads"]["total"]),
                 url=(data.get("urls") or {}).get("curseforge") or None,
                 image=data.get("thumbnail") or None,
+                game=data.get("game") or None,
             )
         except (KeyError, TypeError, ValueError) as err:
             raise CurseForgeError(f"Unexpected data for project {project}") from err
@@ -119,7 +134,7 @@ class CurseForgeClient:
     async def async_get_author(self, author: int | str) -> Author:
         """Load an author by ID or name."""
         path = str(author) if isinstance(author, int) else f"search/{quote(author, '')}"
-        data = await self._async_get(f"author/{path}")
+        data = await self._async_get(f"{API_URL}/author/{path}")
         try:
             return Author(
                 id=int(data["id"]),
@@ -129,23 +144,49 @@ class CurseForgeClient:
         except (KeyError, TypeError, ValueError) as err:
             raise CurseForgeError(f"Unexpected data for author {author}") from err
 
-    async def _async_get(self, path: str) -> Any:
+    async def async_find_project_ids(self, author_id: int, games: Iterable[str]) -> set[int]:
+        """Search for all projects of an author, which only works per game."""
+        try:
+            game_ids = {game["slug"]: game["id"] for game in await self._async_search("games")}
+            return {
+                int(project["id"])
+                for game in games
+                if game in game_ids
+                for project in await self._async_search(
+                    "mods/search", gameId=game_ids[game], authorId=author_id
+                )
+            }
+        except (KeyError, TypeError, ValueError) as err:
+            raise CurseForgeError(f"Unexpected search result for author {author_id}") from err
+
+    async def _async_search(self, path: str, **params: int) -> list[dict[str, Any]]:
+        """Load all pages of a list."""
+        found: list[dict[str, Any]] = []
+        while True:
+            query = urlencode({**params, "index": len(found), "pageSize": SEARCH_PAGE_SIZE})
+            page = await self._async_get(f"{SEARCH_URL}/{path}?{query}", SEARCH_HEADERS)
+            found += page["data"]
+            if not page["data"] or len(found) >= page["pagination"]["totalCount"]:
+                return found
+
+    async def _async_get(self, url: str, headers: dict[str, str] | None = None) -> Any:
+        host = urlsplit(url).hostname
         try:
             async with (
                 asyncio.timeout(TIMEOUT_SECONDS),
-                self._session.get(f"{API_URL}/{path}") as response,
+                self._session.get(url, headers=headers) as response,
             ):
                 status = response.status
                 body = await response.read()
         except (aiohttp.ClientError, TimeoutError) as err:
-            raise CurseForgeError(f"cfwidget.com cannot be reached: {err!r}") from err
+            raise CurseForgeError(f"{host} cannot be reached: {err!r}") from err
 
         # Unknown authors are answered with status 500 and this text.
         if status == 404 or (status == 500 and b"record not found" in body):
-            raise NotFoundError(path)
+            raise NotFoundError(url)
         if status != 200:
-            raise CurseForgeError(f"cfwidget.com answered with status {status}")
+            raise CurseForgeError(f"{host} answered with status {status}")
         try:
             return json.loads(body)
         except ValueError as err:
-            raise CurseForgeError("cfwidget.com did not answer with JSON") from err
+            raise CurseForgeError(f"{host} did not answer with JSON") from err
